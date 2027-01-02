@@ -53,9 +53,9 @@ static int get_user_file_creds(const char *filename,
     struct gssntlm_ctx *ctx;
     int lm_compat_lvl = -1;
     char line[1024];
+    char fbuf[BUFSIZ];
     char *field1, *field2, *field3, *field4;
     char *dom, *usr, *pwd, *lm, *nt;
-    char *p;
     bool found = false;
     FILE *f;
     int ret = 0;
@@ -97,8 +97,11 @@ static int get_user_file_creds(const char *filename,
         goto done;
     }
 
+    /* use our own stdio buffer so that it can be cleared after use */
+    setvbuf(f, fbuf, _IOFBF, sizeof(fbuf));
+
     while(fgets(line, 1024, f)) {
-        p = line;
+        char *p = line;
         if (*p == '#') continue;
         field1 = p;
         p = strchr(field1, ':');
@@ -167,6 +170,7 @@ static int get_user_file_creds(const char *filename,
     }
 
     fclose(f);
+    safezero((uint8_t *)fbuf, sizeof(fbuf));
 
     if (!found) {
         ret = ENOENT;
@@ -214,6 +218,7 @@ static int get_user_file_creds(const char *filename,
     }
 
 done:
+    safezero((uint8_t *)line, sizeof(line));
     free(ctx);
     return ret;
 }

@@ -1091,6 +1091,7 @@ done:
     gssntlm_release_name(&tmpmin, (gss_name_t *)&server_name);
     gssntlm_release_name(&tmpmin, (gss_name_t *)&gss_usrname);
     gssntlm_release_cred(&tmpmin, (gss_cred_id_t *)&usr_cred);
+    safezero(key_exchange_key.data, sizeof(key_exchange_key.data));
     safefree(nb_computer_name);
     safefree(nb_domain_name);
     safefree(usr_name);

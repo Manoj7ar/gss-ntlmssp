@@ -345,6 +345,9 @@ int WEAK_DES(struct ntlm_buffer *key,
     DES_set_key_unchecked(&key8, &schedule);
     DES_ecb_encrypt((DES_cblock *)payload->data,
                     (DES_cblock *)result->data, &schedule, 1);
+
+    safezero((uint8_t *)&schedule, sizeof(schedule));
+    safezero(key8, sizeof(key8));
     return 0;
 }
 
@@ -383,6 +386,7 @@ int DESL(struct ntlm_buffer *key,
     res8.length = 8;
     WEAK_DES(&key7, payload, &res8);
 
+    safezero(buf7, sizeof(buf7));
     return 0;
 }
 
